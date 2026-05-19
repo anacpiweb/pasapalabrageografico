@@ -1,0 +1,716 @@
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pasapalabra Ortográfico Mundial</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background:
+        radial-gradient(circle at top, rgba(0,150,255,0.25), rgba(0,0,0,0.8)),
+        linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)),
+        url('https://images.unsplash.com/photo-1521295121783-8a321d551ad2?q=80&w=1600&auto=format&fit=crop');
+      background-size: cover;
+      background-position: center;
+      overflow: hidden;
+      color: white;
+    }
+
+    .container {
+      width: 95%;
+      max-width: 1400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 25px;
+    }
+
+    h1 {
+      animation: glow 2s infinite alternate;
+      font-size: 3rem;
+      text-shadow: 0 0 10px black;
+      text-align: center;
+    }
+
+    .game-area {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 40px;
+    }
+
+    .rosco {
+      position: relative;
+      width: 650px;
+      height: 650px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(5px);
+      box-shadow: 0 0 25px rgba(0,0,0,0.5);
+    }
+
+    .center-circle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      font-size: 1.1rem;
+      line-height: 1.5;
+      border: 4px solid white;
+    }
+
+    .letter {
+      position: absolute;
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      background: #1e88e5;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: bold;
+      border: 3px solid white;
+      transition: 0.3s;
+      box-shadow: 0 0 12px rgba(0,0,0,0.5);
+    }
+
+    .active {
+      transform: scale(1.2);
+      background: gold;
+      color: black;
+    }
+
+    .correct {
+      background: #28a745 !important;
+    }
+
+    .wrong {
+      background: #dc3545 !important;
+    }
+
+    .passed {
+      background: #1e88e5 !important;
+    }
+
+    .panel {
+      width: 450px;
+      min-height: 450px;
+      background: rgba(0,0,0,0.65);
+      border-radius: 25px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+
+    .question {
+      font-size: 1.4rem;
+      line-height: 1.7;
+      margin-bottom: 25px;
+      text-align: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      border-radius: 12px;
+      border: none;
+      font-size: 1.1rem;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    button {
+      padding: 14px 22px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    .check {
+      background: #28a745;
+      color: white;
+    }
+
+    .pass {
+      background: #1e88e5;
+      color: white;
+    }
+
+    .restart {
+      background: orange;
+      color: black;
+    }
+
+    .score {
+      text-align: center;
+      font-size: 1.2rem;
+      margin-top: 15px;
+    }
+
+    .final-message {
+      text-align: center;
+      font-size: 1.8rem;
+      color: gold;
+      margin-top: 20px;
+    }
+
+    @keyframes glow {
+      from {
+        text-shadow: 0 0 10px #00c3ff;
+      }
+      to {
+        text-shadow: 0 0 25px #00c3ff, 0 0 45px #00c3ff;
+      }
+    }
+
+    @media(max-width: 1100px){
+      .rosco {
+        width: 500px;
+        height: 500px;
+      }
+
+      .letter {
+        width: 45px;
+        height: 45px;
+        font-size: 1rem;
+      }
+
+      .center-circle {
+        width: 220px;
+        height: 220px;
+      }
+    }
+
+    @media(max-width: 700px){
+      .rosco {
+        width: 360px;
+        height: 360px;
+      }
+
+      .letter {
+        width: 34px;
+        height: 34px;
+        font-size: 0.8rem;
+      }
+
+      .center-circle {
+        width: 160px;
+        height: 160px;
+        font-size: 0.9rem;
+      }
+
+      .panel {
+        width: 95%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="correctSound">
+  <source src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="wrongSound">
+  <source src="https://assets.mixkit.co/active_storage/sfx/2955/2955-preview.mp3" type="audio/mpeg">
+</audio>
+
+<div class="container">
+    <h1>🌍 PASAPALABRA ORTOGRÁFICO 🌍</h1>
+
+    <div class="game-area">
+
+      <div class="rosco" id="rosco">
+        <div class="center-circle">
+          <div>
+            <strong>Pasapalabra Ortográfico</strong><br><br>
+            Responde correctamente.<br>
+            ✔ Verde = acierto<br>
+            ✘ Rojo = fallo<br>
+            🔵 Azul = pendiente
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div>
+          <div class="question" id="question"></div>
+
+          <input
+            type="text"
+            id="answerInput"
+            placeholder="Escribe tu respuesta"
+          />
+
+          <div class="buttons">
+            <button class="check" onclick="checkAnswer()">
+              Comprobar
+            </button>
+
+            <button class="pass" onclick="passTurn()">
+              Pasapalabra
+            </button>
+
+            <button class="restart" onclick="restartGame()">
+              Reiniciar
+            </button>
+          </div>
+        </div>
+
+        <div class="score" id="score"></div>
+
+        <div class="score" id="timer">
+          ⏱ Tiempo: 300
+        </div>
+
+        <div class="final-message" id="finalMessage"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+
+    // =====================================
+    // PREGUNTAS Y RESPUESTAS
+    // =====================================
+
+    const questions = [
+      {
+        letter: 'A',
+        question: 'Con la A: Distancia vertical entre un punto de la Tierra y el nivel del mar.',
+        answer: 'ALTITUD',
+        status: 'pending'
+      },
+      {
+        letter: 'B',
+        question: 'Con la B: Ecosistema con gran diversidad biológica y abundante vegetación.',
+        answer: 'BOSQUE',
+        status: 'pending'
+      },
+      {
+        letter: 'C',
+        question: 'Con la C: Gran extensión de tierra rodeada por océanos.',
+        answer: 'CONTINENTE',
+        status: 'pending'
+      },
+      {
+        letter: 'D',
+        question: 'Con la D: Zona donde desemboca un río formando varios brazos.',
+        answer: 'DELTA',
+        status: 'pending'
+      },
+      {
+        letter: 'E',
+        question: 'Con la E: Movimiento de personas que abandonan un país para vivir en otro.',
+        answer: 'EMIGRACION',
+        status: 'pending'
+      },
+      {
+        letter: 'F',
+        question: 'Con la F: Frontera natural formada por agua.',
+        answer: 'FIORDO',
+        status: 'pending'
+      },
+      {
+        letter: 'G',
+        question: 'Con la G: Ciencia que estudia la Tierra y sus paisajes.',
+        answer: 'GEOGRAFIA',
+        status: 'pending'
+      },
+      {
+        letter: 'H',
+        question: 'Con la H: Capa de agua que cubre gran parte de la Tierra.',
+        answer: 'HIDROSFERA',
+        status: 'pending'
+      },
+      {
+        letter: 'I',
+        question: 'Con la I: Llegada de personas a un país para establecerse.',
+        answer: 'INMIGRACION',
+        status: 'pending'
+      },
+      {
+        letter: 'L',
+        question: 'Con la L: Acumulación natural de agua rodeada de tierra.',
+        answer: 'LAGO',
+        status: 'pending'
+      },
+      {
+        letter: 'M',
+        question: 'Con la M: Llanura extensa y elevada sobre el nivel del mar.',
+        answer: 'MESETA',
+        status: 'pending'
+      },
+      {
+        letter: 'O',
+        question: 'Con la O: Gran masa de agua salada que rodea continentes.',
+        answer: 'OCEANO',
+        status: 'pending'
+      },
+      {
+        letter: 'P',
+        question: 'Con la P: Número de habitantes de un territorio.',
+        answer: 'POBLACION',
+        status: 'pending'
+      },
+      {
+        letter: 'R',
+        question: 'Con la R: Corriente natural de agua que fluye hacia el mar.',
+        answer: 'RIO',
+        status: 'pending'
+      },
+      {
+        letter: 'S',
+        question: 'Con la S: Movimiento brusco de la corteza terrestre.',
+        answer: 'SISMO',
+        status: 'pending'
+      },
+      {
+        letter: 'T',
+        question: 'Con la T: Conjunto de formas del relieve de una región.',
+        answer: 'TOPOGRAFIA',
+        status: 'pending'
+      },
+      {
+        letter: 'V',
+        question: 'Con la V: Abertura de la corteza terrestre por donde sale magma.',
+        answer: 'VOLCAN',
+        status: 'pending'
+      }
+    ];
+
+    // =====================================
+    // VARIABLES
+    // =====================================
+
+    const rosco = document.getElementById('rosco');
+    const questionText = document.getElementById('question');
+    const answerInput = document.getElementById('answerInput');
+    const scoreText = document.getElementById('score');
+    const finalMessage = document.getElementById('finalMessage');
+
+    let currentIndex = 0;
+    let timeLeft = 300;
+    let timer;
+
+    // =====================================
+    // CREAR ROSCO
+    // =====================================
+
+    function createRosco(){
+
+      const radius = 280;
+      const centerX = 325;
+      const centerY = 325;
+
+      questions.forEach((item, index) => {
+
+        const angle = (index / questions.length) * (2 * Math.PI) - Math.PI / 2;
+
+        const x = centerX + radius * Math.cos(angle);
+        const y = centerY + radius * Math.sin(angle);
+
+        const letterDiv = document.createElement('div');
+
+        letterDiv.classList.add('letter');
+        letterDiv.id = `letter-${index}`;
+        letterDiv.innerText = item.letter;
+
+        letterDiv.style.left = `${x - 27}px`;
+        letterDiv.style.top = `${y - 27}px`;
+
+        rosco.appendChild(letterDiv);
+      });
+    }
+
+    // =====================================
+    // MOSTRAR PREGUNTA
+    // =====================================
+
+    function showQuestion(){
+
+      removeActiveClass();
+
+      if(allAnswered()){
+        finishGame();
+        return;
+      }
+
+      while(questions[currentIndex].status !== 'pending'){
+        currentIndex = (currentIndex + 1) % questions.length;
+      }
+
+      questionText.innerText = questions[currentIndex].question;
+
+      const currentLetter = document.getElementById(`letter-${currentIndex}`);
+      currentLetter.classList.add('active');
+
+      answerInput.value = '';
+      answerInput.focus();
+
+      updateScore();
+    }
+
+    // =====================================
+    // COMPROBAR RESPUESTA
+    // =====================================
+
+    function checkAnswer(){
+
+      const userAnswer = answerInput.value.trim().toUpperCase();
+      const current = questions[currentIndex];
+
+      const letterDiv = document.getElementById(`letter-${currentIndex}`);
+
+      if(userAnswer === current.answer){
+
+        current.status = 'correct';
+
+        document.getElementById('correctSound').play();
+
+        letterDiv.classList.remove('active');
+        letterDiv.classList.add('correct');
+
+      } else {
+
+        current.status = 'wrong';
+
+        document.getElementById('wrongSound').play();
+
+        letterDiv.classList.remove('active');
+        letterDiv.classList.add('wrong');
+      }
+
+      currentIndex = (currentIndex + 1) % questions.length;
+
+      showQuestion();
+    startTimer();
+    }
+
+    // =====================================
+    // PASAR PALABRA
+    // =====================================
+
+    function passTurn(){
+
+      const letterDiv = document.getElementById(`letter-${currentIndex}`);
+
+      letterDiv.classList.remove('active');
+      letterDiv.classList.add('passed');
+
+      currentIndex = (currentIndex + 1) % questions.length;
+
+      showQuestion();
+    }
+
+    // =====================================
+    // TERMINAR JUEGO
+    // =====================================
+
+    function finishGame(){
+
+      clearInterval(timer);
+
+      const correct = questions.filter(q => q.status === 'correct').length;
+      const wrong = questions.filter(q => q.status === 'wrong').length;
+
+      questionText.innerHTML = '🎉 ¡HAS TERMINADO EL ROSCO!';
+
+      finalMessage.innerHTML = `
+        ✅ Aciertos: ${correct}<br>
+        ❌ Fallos: ${wrong}
+      `;
+
+      answerInput.style.display = 'none';
+    }
+
+    // =====================================
+    // UTILIDADES
+    // =====================================
+
+    function removeActiveClass(){
+
+      document.querySelectorAll('.letter').forEach(letter => {
+        letter.classList.remove('active');
+      });
+    }
+
+    function allAnswered(){
+
+      return questions.every(q => q.status !== 'pending');
+    }
+
+    function updateScore(){
+
+      const correct = questions.filter(q => q.status === 'correct').length;
+      const wrong = questions.filter(q => q.status === 'wrong').length;
+      const pending = questions.filter(q => q.status === 'pending').length;
+
+      scoreText.innerHTML = `
+        ✅ Aciertos: ${correct} |
+        ❌ Fallos: ${wrong} |
+        🔵 Pendientes: ${pending}
+      `;
+    }
+
+    function restartGame(){
+
+      questions.forEach(q => {
+        q.status = 'pending';
+      });
+
+      document.querySelectorAll('.letter').forEach(letter => {
+        letter.className = 'letter';
+      });
+
+      currentIndex = 0;
+
+      finalMessage.innerHTML = '';
+      answerInput.style.display = 'block';
+
+      showQuestion();
+    }
+
+    // =====================================
+    // ENTER = RESPONDER
+    // =====================================
+
+    answerInput.addEventListener('keydown', function(event){
+      if(event.key === 'Enter'){
+        checkAnswer();
+      }
+    });
+
+    // =====================================
+    // INICIO
+    // =====================================
+
+    function startTimer(){
+
+      timer = setInterval(() => {
+
+        timeLeft--;
+
+        document.getElementById('timer').innerHTML = `⏱ Tiempo: ${timeLeft}`;
+
+        if(timeLeft <= 0){
+          clearInterval(timer);
+          finishGame();
+        }
+
+      }, 1000);
+    }
+
+    createRosco();
+    showQuestion();
+
+  </script>
+</body>
+</html>
+```
+
+## Cómo subirlo a internet GRATIS
+
+### Opción más fácil: Netlify
+
+1. Entra en:
+   [https://www.netlify.com/](https://www.netlify.com/)
+
+2. Regístrate gratis.
+
+3. Arrastra el archivo `index.html`.
+
+4. Automáticamente tendrás un enlace como:
+
+```text
+https://tu-juego.netlify.app
+```
+
+## Opción profesional: GitHub Pages
+
+1. Crea cuenta en GitHub.
+2. Crea un repositorio.
+3. Sube el archivo `index.html`.
+4. Activa GitHub Pages.
+5. Tendrás tu juego online.
+
+## Recomendaciones
+
+* Puedes cambiar el fondo por una imagen propia.
+* Puedes añadir más letras.
+* Puedes poner música.
+* Puedes conectar un ranking online.
+* Puedes convertirlo en app móvil.
+
+## Cómo personalizar las preguntas
+
+Dentro del bloque:
+
+```javascript
+const questions = [
+```
+
+puedes añadir todas las preguntas y respuestas que quieras siguiendo este formato:
+
+```javascript
+{
+  letter: 'A',
+  question: 'Con la A: ...',
+  answer: 'RESPUESTA',
+  status: 'pending'
+}
+```
+
+## Funciones incluidas
+
+* ✔ Letras verdes si aciertas.
+* ✘ Letras rojas si fallas.
+* 🔵 Letras azules si dices “Pasapalabra”.
+* 🔁 Vuelve automáticamente a las preguntas pendientes.
+* 🌍 Fondo con imagen del mundo.
+* 📱 Diseño adaptable a móvil y ordenador.
+* ⌨️ Puedes responder pulsando ENTER.
+* 🎯 Contador de aciertos, fallos y pendientes.
